@@ -36,12 +36,18 @@ exports.signup = async (req, res) => {
     try {
         const {name, username, email, password} = req.body;
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        // min 6 chars, at least 1 uppercase, 1 digit, 1 special (non-alphanumeric) character
+        const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,}$/;
         const otp = generateOtp();
         // Validation
         if (!name || !username || !email || !password) {
             return res.status(400).json({message: "ALL FIELDS ARE REQUIRED"});
         } else if (!emailRegex.test(email)) {
             return res.status(400).json({message: "EMAIL FORMAT IS INVALID"});
+        } else if (!passwordRegex.test(password)) {
+            return res.status(400).json({
+                message: "Password must be at least 6 characters with 1 uppercase letter, 1 number and 1 special character",
+            });
         }
         // Check if user already exists
         const existingUser = await User.findOne({email});
