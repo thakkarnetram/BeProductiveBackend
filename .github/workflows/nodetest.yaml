@@ -11,6 +11,11 @@ jobs:
       matrix:
         node-version: [18.x]
 
+    # crypto.js reads ENCRYPTION_KEY as soon as a model is imported (seed.js, app.js in tests),
+    # before any .env file is loaded, so it must be a real env var for every step.
+    env:
+      ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
+
     services:
       mongodb:
         image: mongo
