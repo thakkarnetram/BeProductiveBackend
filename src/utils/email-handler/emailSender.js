@@ -85,7 +85,11 @@ exports.sendOtp = async (email,otp) => {
   try {
     await transporter.sendMail(mailOptions);
     console.log("OTP sent to " ,email);
+    return true;
   } catch (error) {
-    return res.status(500).json({message:`Internal server error ${error}`})
+    // No `res` here: this is a helper, not a route handler. Log and report failure
+    // (same as resetEmail) so signup doesn't crash; the user can request a new OTP.
+    console.log("OTP email failed ", error);
+    return false;
   }
 }
