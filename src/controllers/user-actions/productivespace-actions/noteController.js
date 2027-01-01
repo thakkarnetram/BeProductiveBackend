@@ -86,6 +86,9 @@ exports.updateNotes = asyncErrorHandler(async (req, res, next) => {
     if(req.body.description !== undefined) {
         note.description = req.body.description;
     }
+    if(req.body.reviewed !== undefined && note.source?.channelRef) {
+        note.source.reviewed = req.body.reviewed === true;
+    }
     await note.save();
     noteCache.del(`recentNotes:${email}`);
     noteCache.del(`notes:${email}`);

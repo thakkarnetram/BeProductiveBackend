@@ -72,6 +72,31 @@ describe('Save a chat message', () => {
         expect(res.body.todo.source).toEqual(expectedSource());
     });
 
+    test("A saved to-do and note can be marked as reviewed", async () => {
+        for (const [path, body, addedKey, key] of [
+            ["todos", {todoTitle: message.text}, "newTodo", "todo"],
+            ["notes", {title: "From Priya", description: message.text}, "newNote", "note"],
+        ]) {
+            const added = await request(app).post(`/user/api/v1/${path}/add`).set(headersFor(MEMBER))
+                .send({...body, messageRef: message._id});
+            const res = await request(app).put(`/user/api/v1/${path}/update/${added.body[addedKey]._id}`)
+                .set(headersFor(MEMBER)).send({reviewed: true});
+            expect(res.status).toBe(200);
+            expect(res.body[key].source).toEqual({...expectedSource(), reviewed: true});
+        }
+    });
+
+    test("A normal to-do ignores the reviewed mark", async () => {
+        const added = await request(app).post("/user/api/v1/todos/add").set(headersFor(MEMBER))
+            .send({todoTitle: "Plain to-do"});
+        const _id = added.body.newTodo._id;
+        const res = await request(app).put(`/user/api/v1/todos/update/${_id}`).set(headersFor(MEMBER))
+            .send({reviewed: true});
+        expect(res.status).toBe(200);
+        expect(res.body.todo.source).toBeUndefined();
+        await Todo.deleteOne({_id});
+    });
+
     test("403 when the user is not in the channel", async () => {
         for (const [path, body] of [
             ["/user/api/v1/todos/add", {todoTitle: "x"}],

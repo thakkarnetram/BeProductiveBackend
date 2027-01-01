@@ -134,6 +134,9 @@ exports.updateTodos = asyncErrorHandler(async (req, res, next) => {
     if(req.body.timezone !== undefined) {
         todo.timezone = req.body.timezone;
     }
+    if(req.body.reviewed !== undefined && todo.source?.channelRef) {
+        todo.source.reviewed = req.body.reviewed === true;
+    }
     await todo.save();
     todoCache.del(`todos:${email}`);
     todoCache.del(`recentTodos:${email}`);

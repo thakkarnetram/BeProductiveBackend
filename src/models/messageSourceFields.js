@@ -22,4 +22,8 @@ module.exports = {
   workspaceName: {
     type: String,
   },
+  // true once the user has sorted it, so the app stops asking about it
+  reviewed: {
+    type: Boolean,
+  },
 };
