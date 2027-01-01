@@ -1,6 +1,7 @@
 const Note = require("../../../models/Notes");
 const asyncErrorHandler = require("../../../utils/error-handlers/AsyncErrorHandler");
 const NodeCache = require("node-cache");
+const {getMessageSource} = require("../../../utils/message-source/messageSource");
 const noteCache = new NodeCache({
     stdTTL: 3600,
     checkperiod: 1600
@@ -49,14 +50,17 @@ exports.getRecentNotes = asyncErrorHandler(async (req, res, next) => {
 });
 
 exports.addNotes = asyncErrorHandler(async (req, res, next) => {
-    const {title, description} = req.body;
+    const {title, description, messageRef} = req.body;
     const email = req.user.email;
     const userId = req.user._id;
+    // only when saving a chat message as a note
+    const source = messageRef ? await getMessageSource(messageRef, userId) : undefined;
     const newNote = new Note({
         title,
         description,
         email,
-        userId
+        userId,
+        source
     });
     noteCache.del(`recentNotes:${email}`);
     noteCache.del(`notes:${email}`);

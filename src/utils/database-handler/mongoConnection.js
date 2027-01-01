@@ -53,6 +53,7 @@ const updateChannelMessages = () => {
 
       if (ioInstance) {
         ioInstance.to(newMessage.channel).emit("chat message", {
+          _id: newMessage._id,
           text: newMessage.text,
           sentBy: newMessage.sentBy,
           sentAt: newMessage.sentAt,
