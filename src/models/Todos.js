@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const shortid = require('shortid');
 const {encrypt, decrypt} = require("../utils/encryption-handler/crypto");
+const messageSourceFields = require("./messageSourceFields");
 // schema
 const todoSchema = new mongoose.Schema({
   _id: {
@@ -37,6 +38,8 @@ const todoSchema = new mongoose.Schema({
     type:String,
     default:null,
   },
+  // set when the to-do was saved from a chat message
+  source: messageSourceFields,
   // reminder related
   remindAt:{
     type:Date,

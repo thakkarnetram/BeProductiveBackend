@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const shortid = require('shortid');
 const {encrypt, decrypt} = require("../utils/encryption-handler/crypto");
+const messageSourceFields = require("./messageSourceFields");
 // Define the Note schema
 const noteSchema = new mongoose.Schema({
   _id: {
@@ -25,6 +26,8 @@ const noteSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // set when the note was saved from a chat message
+  source: messageSourceFields,
 },{timestamps:true});
 
 // for encryption

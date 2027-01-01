@@ -1,6 +1,7 @@
 const ToDo = require("../../../models/Todos");
 const asyncErrorHandler = require("../../../utils/error-handlers/AsyncErrorHandler");
 const NodeCache = require("node-cache");
+const {getMessageSource} = require("../../../utils/message-source/messageSource");
 const todoCache = new NodeCache({
     stdTTL: 3600,
     checkperiod: 1600
@@ -74,13 +75,15 @@ exports.getRecentTodos = asyncErrorHandler(async (req, res, next) => {
     }
 });
 
-exports.addTodos = async (req, res, next) => {
-    const {todoTitle, todoDescription, remindAt, todoPriority, todoStatus} = req.body;
+exports.addTodos = asyncErrorHandler(async (req, res, next) => {
+    const {todoTitle, todoDescription, remindAt, todoPriority, todoStatus, messageRef} = req.body;
     const email = req.user.email;
     const userId = req.user._id;
     if (!todoTitle) {
         return res.status(403).send({message: "Title cant be empty"});
     }
+    // only when saving a chat message as a to-do
+    const source = messageRef ? await getMessageSource(messageRef, userId) : undefined;
     const newTodo = new ToDo({
         todoTitle,
         todoDescription,
@@ -88,7 +91,8 @@ exports.addTodos = async (req, res, next) => {
         todoPriority,
         todoStatus,
         email,
-        userId
+        userId,
+        source
     });
     todoCache.del(`todos:${email}`);
     todoCache.del(`recentTodos:${email}`);
@@ -97,7 +101,7 @@ exports.addTodos = async (req, res, next) => {
         .then(() =>
             res.status(201).json({message: `Todo added for ${email}`, newTodo})
         );
-};
+});
 
 exports.updateTodos = asyncErrorHandler(async (req, res, next) => {
     const _id = req.params._id;
@@ -129,6 +133,9 @@ exports.updateTodos = asyncErrorHandler(async (req, res, next) => {
     }
     if(req.body.timezone !== undefined) {
         todo.timezone = req.body.timezone;
+    }
+    if(req.body.reviewed !== undefined && todo.source?.channelRef) {
+        todo.source.reviewed = req.body.reviewed === true;
     }
     await todo.save();
     todoCache.del(`todos:${email}`);
